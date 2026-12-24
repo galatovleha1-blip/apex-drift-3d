@@ -74,16 +74,20 @@ export const CARS = [
 ];
 
 export const MAPS = [
-  { id: "city", name: "Неоновый Город", desc: "Кварталы разной этажности, крыши с оборудованием, гаражи и проспекты.", size: 460, roadColor: 0x1d2330, groundColor: 0x131720 },
-  { id: "canyon", name: "Горный Серпантин", desc: "Хвойные массивы, скалы, смотровые гаражи и широкие дуги.", size: 480, roadColor: 0x262930, groundColor: 0x1d2c20 },
-  { id: "dockyard", name: "Порт-Терминал", desc: "Крытые склады, краны, контейнеры, мачты и дрифт-площадки.", size: 460, roadColor: 0x232831, groundColor: 0x181d25 },
-  { id: "industrial", name: "Индустриальный Район", desc: "Цехи с крышами, трубы, гаражный кооператив и бетонные коридоры.", size: 460, roadColor: 0x22252b, groundColor: 0x1a1c20 },
-  { id: "coast", name: "Прибрежное Шоссе", desc: "Длинная набережная, деревья вдоль трассы, парковки и скоростные связки.", size: 500, roadColor: 0x232730, groundColor: 0x1b2b27 },
+  { id: "city", name: "Неоновый Город", desc: "Высотки с окнами и крышами, арки, фонари, гаражи и проспекты.", size: 780, roadColor: 0x242b38, groundColor: 0x1b222c },
+  { id: "canyon", name: "Горный Серпантин", desc: "Плотные хвойные леса, скалы, смотровые гаражи и широкие дуги.", size: 820, roadColor: 0x2d323a, groundColor: 0x273a29 },
+  { id: "dockyard", name: "Порт-Терминал", desc: "Крытые склады, краны, контейнеры, мачты и дрифт-зоны.", size: 780, roadColor: 0x2a303a, groundColor: 0x212832 },
+  { id: "industrial", name: "Индустриальный Район", desc: "Цехи, трубы, градирни, гаражный кооператив и бетонные трассы.", size: 780, roadColor: 0x292d34, groundColor: 0x24272c },
+  { id: "coast", name: "Прибрежное Шоссе", desc: "Набережная, полоса воды, аллеи деревьев, парковки и связки.", size: 860, roadColor: 0x2a303b, groundColor: 0x283d35 },
+  { id: "field", name: "Степное Поле", desc: "Огромный простор, ветряки, рощи, ангары и скоростной дрифт.", size: 920, roadColor: 0x33373d, groundColor: 0x4c5d33 },
+  { id: "village", name: "Деревня", desc: "Дома с двускатными крышами, заборы, сады, деревья и гаражи.", size: 760, roadColor: 0x31353b, groundColor: 0x374c2f },
 ];
 
 export const WEATHERS = [
-  { id: "rain", name: "Ночной Дождь", desc: "Мокрый асфальт и ливень", skyTop: 0x050811, skyHorizon: 0x18263d, sunColor: 0x7dd3fc, sunIntensity: 0.9, ambient: 0.55, fog: 0x121c2e, fogNear: 55, fogFar: 280, gripMult: 1.045, rain: true, night: true, sunElev: 0.25 },
-  { id: "sunny", name: "Ясный День", desc: "Сухое покрытие и чёткие тени", skyTop: 0x1d5fa8, skyHorizon: 0xbfe0ff, sunColor: 0xfff8e7, sunIntensity: 1.75, ambient: 0.85, fog: 0xb9daf8, fogNear: 95, fogFar: 360, gripMult: 0.96, rain: false, night: false, sunElev: 0.72 },
-  { id: "sunset", name: "Золотой Закат", desc: "Низкое солнце и тёплый дым", skyTop: 0x2b1b47, skyHorizon: 0xff8a5b, sunColor: 0xffb26b, sunIntensity: 1.5, ambient: 0.65, fog: 0xc96e5b, fogNear: 75, fogFar: 320, gripMult: 1.0, rain: false, night: false, sunElev: 0.14 },
-  { id: "fog", name: "Плотный Туман", desc: "Низкая видимость и фары", skyTop: 0x121722, skyHorizon: 0x3b4659, sunColor: 0xc7d2fe, sunIntensity: 0.75, ambient: 0.52, fog: 0x2b3444, fogNear: 24, fogFar: 165, gripMult: 1.02, rain: false, night: true, sunElev: 0.32 },
+  { id: "rain", name: "Ночной Дождь", desc: "Мокрый асфальт, облака и ливень", skyTop: 0x091122, skyHorizon: 0x243754, cloudColor: 0x334155, sunColor: 0x93c5fd, sunIntensity: 1.15, ambient: 0.78, fog: 0x1b293f, fogNear: 85, fogFar: 420, gripMult: 1.045, rain: true, storm: false, night: true, sunElev: 0.3 },
+  { id: "sunny", name: "Ясный День", desc: "Голубое небо, облака и чёткие тени", skyTop: 0x1d6ec2, skyHorizon: 0xcbe6ff, cloudColor: 0xffffff, sunColor: 0xfff8e7, sunIntensity: 1.95, ambient: 1.05, fog: 0xc5e1fa, fogNear: 130, fogFar: 540, gripMult: 0.96, rain: false, storm: false, night: false, sunElev: 0.72 },
+  { id: "sunset", name: "Золотой Закат", desc: "Тёплый горизонт, облака и длинные тени", skyTop: 0x332257, skyHorizon: 0xff9466, cloudColor: 0xfdba74, sunColor: 0xffb26b, sunIntensity: 1.65, ambient: 0.85, fog: 0xd97d68, fogNear: 110, fogFar: 480, gripMult: 1.0, rain: false, storm: false, night: false, sunElev: 0.16 },
+  { id: "dawn", name: "Рассвет", desc: "Мягкая дымка и розовый горизонт", skyTop: 0x1e3a5f, skyHorizon: 0xfbcfe8, cloudColor: 0xfde2e4, sunColor: 0xfde68a, sunIntensity: 1.5, ambient: 0.92, fog: 0xd8c3d8, fogNear: 100, fogFar: 460, gripMult: 0.99, rain: false, storm: false, night: false, sunElev: 0.22 },
+  { id: "fog", name: "Туман", desc: "Плотная дымка и свет фар", skyTop: 0x263142, skyHorizon: 0x64748b, cloudColor: 0x94a3b8, sunColor: 0xe2e8f0, sunIntensity: 0.95, ambient: 0.82, fog: 0x526074, fogNear: 38, fogFar: 240, gripMult: 1.02, rain: false, storm: false, night: true, sunElev: 0.34 },
+  { id: "storm", name: "Гроза", desc: "Тёмные тучи, ливень и сполохи молний", skyTop: 0x0b101b, skyHorizon: 0x1e293b, cloudColor: 0x1e293b, sunColor: 0xbae6fd, sunIntensity: 1.05, ambient: 0.72, fog: 0x192333, fogNear: 65, fogFar: 360, gripMult: 1.06, rain: true, storm: true, night: true, sunElev: 0.25 },
 ];

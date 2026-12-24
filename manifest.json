@@ -1,0 +1,18 @@
+{
+  "name": "APEX DRIFT 3D",
+  "short_name": "Apex Drift",
+  "description": "3D-игра про дрифт, разные машины, погоду и погоню с полицией.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#080b12",
+  "theme_color": "#38bdf8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

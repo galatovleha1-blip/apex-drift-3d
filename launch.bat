@@ -5,7 +5,6 @@ cd /d "%~dp0"
 set PORT=8080
 
 :: Закрываем старый python-сервер, чтобы не отдавал кэш прошлой папки
-taskkill /f /im python.exe >nul 2>nul
 
 :: Запускаем локальный сервер из текущей папки
 start "APEX DRIFT 3D Server" /min python -m http.server %PORT%

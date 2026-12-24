@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "APEX DRIFT 3D (Edge App)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://127.0.0.1:8080",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "APEX DRIFT 3D: Start Server"
+    },
+    {
+      "name": "APEX DRIFT 3D (Chrome App)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:8080",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "APEX DRIFT 3D: Start Server"
+    }
+  ]
+}

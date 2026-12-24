@@ -6,22 +6,34 @@ shell.CurrentDirectory = dir
 port = "8080"
 url = "http://127.0.0.1:" & port
 
-' Check if server is already listening on port 8080
-Set http = CreateObject("MSXML2.ServerXMLHTTP.6.0")
-isUp = False
-On Error Resume Next
-http.open "GET", url, False
-http.setTimeouts 400, 400, 400, 400
-http.send
-If Err.Number = 0 And http.status > 0 Then
-  isUp = True
-End If
-Err.Clear
-On Error GoTo 0
+Function IsServerUp(targetUrl)
+  Dim req
+  IsServerUp = False
+  On Error Resume Next
+  Set req = CreateObject("MSXML2.ServerXMLHTTP.6.0")
+  req.open "GET", targetUrl, False
+  req.setTimeouts 500, 500, 500, 500
+  req.send
+  If Err.Number = 0 And req.status > 0 Then
+    IsServerUp = True
+  End If
+  Err.Clear
+  On Error GoTo 0
+End Function
 
-If Not isUp Then
-  shell.Run "python -m http.server " & port, 0, False
-  WScript.Sleep 1000
+If Not IsServerUp(url) Then
+  userProfile = shell.ExpandEnvironmentStrings("%USERPROFILE%")
+  pyExact = userProfile & "\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe"
+  If fso.FileExists(pyExact) Then
+    shell.Run """" & pyExact & """ -m http.server " & port & " --bind 127.0.0.1", 0, False
+  Else
+    shell.Run "python -m http.server " & port & " --bind 127.0.0.1", 0, False
+  End If
+
+  For i = 1 To 16
+    WScript.Sleep 350
+    If IsServerUp(url) Then Exit For
+  Next
 End If
 
 edgePath1 = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"

@@ -21,34 +21,35 @@ Function IsServerUp(targetUrl)
   On Error GoTo 0
 End Function
 
+' Запускаем сервер в фоне, только если он ещё не работает
 If Not IsServerUp(url) Then
-  userProfile = shell.ExpandEnvironmentStrings("%USERPROFILE%")
-  pyExact = userProfile & "\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe"
-  If fso.FileExists(pyExact) Then
-    shell.Run """" & pyExact & """ -m http.server " & port & " --bind 127.0.0.1", 0, False
-  Else
-    shell.Run "python -m http.server " & port & " --bind 127.0.0.1", 0, False
-  End If
+  pyCmd = "python -m http.server " & port & " --bind 127.0.0.1"
+  shell.Run pyCmd, 0, False
 
-  For i = 1 To 16
+  ' Ждём до 5 секунд, пока сервер поднимется
+  For i = 1 To 15
     WScript.Sleep 350
     If IsServerUp(url) Then Exit For
   Next
 End If
 
-edgePath1 = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-edgePath2 = "C:\Program Files\Microsoft\Edge\Application\msedge.exe"
-chromePath1 = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-chromePath2 = "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
+' Ищем Edge или Chrome и открываем как отдельное окно приложения
+Dim browsers(3)
+browsers(0) = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+browsers(1) = "C:\Program Files\Microsoft\Edge\Application\msedge.exe"
+browsers(2) = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+browsers(3) = "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
 
-If fso.FileExists(edgePath1) Then
-  shell.Run """" & edgePath1 & """ --app=" & url & " --window-size=1280,760", 1, False
-ElseIf fso.FileExists(edgePath2) Then
-  shell.Run """" & edgePath2 & """ --app=" & url & " --window-size=1280,760", 1, False
-ElseIf fso.FileExists(chromePath1) Then
-  shell.Run """" & chromePath1 & """ --app=" & url & " --window-size=1280,760", 1, False
-ElseIf fso.FileExists(chromePath2) Then
-  shell.Run """" & chromePath2 & """ --app=" & url & " --window-size=1280,760", 1, False
-Else
+launched = False
+For Each bPath In browsers
+  If fso.FileExists(bPath) Then
+    shell.Run """" & bPath & """ --app=" & url & " --window-size=1280,760", 1, False
+    launched = True
+    Exit For
+  End If
+Next
+
+' Если ни Edge, ни Chrome не найдены по стандартным путям — открываем в браузере по умолчанию
+If Not launched Then
   shell.Run url, 1, False
 End If

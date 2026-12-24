@@ -1,8 +1,10 @@
 using System;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Net;
 using System.Threading;
+using System.Windows.Forms;
 
 namespace ApexDrift3D
 {
@@ -11,43 +13,107 @@ namespace ApexDrift3D
         private static HttpListener listener;
         private static string baseDir;
         private static bool isRunning = true;
+        private static int activePort = 8080;
+        private static NotifyIcon trayIcon;
 
         [STAThread]
         static void Main()
         {
             baseDir = AppDomain.CurrentDomain.BaseDirectory;
 
-            int port = 8080;
+            // 1. Check if server is already running on port 8080
+            if (IsAlreadyRunning(8080))
+            {
+                LaunchBrowser("http://127.0.0.1:8080/");
+                return;
+            }
+
+            // 2. Start HTTP server
+            activePort = 8080;
             listener = new HttpListener();
-            while (port < 8150)
+            while (activePort < 8150)
             {
                 try
                 {
                     listener.Prefixes.Clear();
-                    listener.Prefixes.Add("http://127.0.0.1:" + port + "/");
+                    listener.Prefixes.Add("http://127.0.0.1:" + activePort + "/");
                     listener.Start();
                     break;
                 }
                 catch
                 {
-                    port++;
+                    activePort++;
                 }
             }
 
             if (!listener.IsListening)
             {
-                port = new Random().Next(10000, 50000);
+                activePort = new Random().Next(10000, 50000);
                 listener.Prefixes.Clear();
-                listener.Prefixes.Add("http://127.0.0.1:" + port + "/");
+                listener.Prefixes.Add("http://127.0.0.1:" + activePort + "/");
                 listener.Start();
             }
 
+            // Start HTTP listener loop thread
             Thread serverThread = new Thread(ListenLoop);
             serverThread.IsBackground = true;
             serverThread.Start();
 
-            string gameUrl = "http://127.0.0.1:" + port + "/";
+            string gameUrl = "http://127.0.0.1:" + activePort + "/";
 
+            // 3. Create Tray Icon
+            trayIcon = new NotifyIcon();
+            string icoPath = Path.Combine(baseDir, "apex.ico");
+            if (File.Exists(icoPath))
+            {
+                try { trayIcon.Icon = new Icon(icoPath); }
+                catch { trayIcon.Icon = SystemIcons.Application; }
+            }
+            else
+            {
+                trayIcon.Icon = SystemIcons.Application;
+            }
+
+            trayIcon.Text = "APEX DRIFT 3D (Сервер запущен)";
+
+            ContextMenu menu = new ContextMenu();
+            MenuItem openItem = new MenuItem("Открыть игру", (s, e) => LaunchBrowser(gameUrl));
+            MenuItem exitItem = new MenuItem("Выход", (s, e) => Shutdown());
+            menu.MenuItems.Add(openItem);
+            menu.MenuItems.Add("-");
+            menu.MenuItems.Add(exitItem);
+
+            trayIcon.ContextMenu = menu;
+            trayIcon.DoubleClick += (s, e) => LaunchBrowser(gameUrl);
+            trayIcon.Visible = true;
+
+            // 4. Launch browser initial window
+            LaunchBrowser(gameUrl);
+
+            // 5. Run WinForms message loop
+            Application.Run();
+        }
+
+        private static bool IsAlreadyRunning(int port)
+        {
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/");
+                req.Timeout = 400;
+                req.Method = "HEAD";
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                {
+                    return resp.StatusCode == HttpStatusCode.OK;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void LaunchBrowser(string url)
+        {
             string edge = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
             if (!File.Exists(edge))
                 edge = @"C:\Program Files\Microsoft\Edge\Application\msedge.exe";
@@ -58,42 +124,45 @@ namespace ApexDrift3D
 
             string profileDir = Path.Combine(Path.GetTempPath(), "ApexDriftAppProfile");
 
-            Process gameProc = null;
-            if (File.Exists(edge))
+            try
             {
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = edge;
-                psi.Arguments = "--app=" + gameUrl + " --user-data-dir=\"" + profileDir + "\" --window-size=1280,760";
-                gameProc = Process.Start(psi);
-            }
-            else if (File.Exists(chrome))
-            {
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = chrome;
-                psi.Arguments = "--app=" + gameUrl + " --user-data-dir=\"" + profileDir + "\" --window-size=1280,760";
-                gameProc = Process.Start(psi);
-            }
-            else
-            {
-                gameProc = Process.Start(gameUrl);
-            }
-
-            if (gameProc != null)
-            {
-                try
+                if (File.Exists(edge))
                 {
-                    gameProc.WaitForExit();
+                    ProcessStartInfo psi = new ProcessStartInfo();
+                    psi.FileName = edge;
+                    psi.Arguments = "--app=" + url + " --user-data-dir=\"" + profileDir + "\" --window-size=1280,760";
+                    Process.Start(psi);
                 }
-                catch {}
+                else if (File.Exists(chrome))
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo();
+                    psi.FileName = chrome;
+                    psi.Arguments = "--app=" + url + " --user-data-dir=\"" + profileDir + "\" --window-size=1280,760";
+                    Process.Start(psi);
+                }
+                else
+                {
+                    Process.Start(url);
+                }
             }
+            catch {}
+        }
 
+        private static void Shutdown()
+        {
             isRunning = false;
-            try { listener.Stop(); } catch {}
+            if (trayIcon != null)
+            {
+                trayIcon.Visible = false;
+                trayIcon.Dispose();
+            }
+            try { if (listener != null && listener.IsListening) listener.Stop(); } catch {}
+            Application.Exit();
         }
 
         private static void ListenLoop()
         {
-            while (isRunning && listener.IsListening)
+            while (isRunning && listener != null && listener.IsListening)
             {
                 try
                 {
@@ -141,6 +210,8 @@ namespace ApexDrift3D
                     case ".svg": mime = "image/svg+xml"; break;
                     case ".png": mime = "image/png"; break;
                     case ".ico": mime = "image/x-icon"; break;
+                    case ".mp3": mime = "audio/mpeg"; break;
+                    case ".wav": mime = "audio/wav"; break;
                 }
 
                 byte[] bytes = File.ReadAllBytes(fullPath);

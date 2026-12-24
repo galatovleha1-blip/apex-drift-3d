@@ -8,7 +8,7 @@ set PORT=8080
 
 :: Запускаем локальный сервер из текущей папки
 start "APEX DRIFT 3D Server" /min python -m http.server %PORT%
-timeout /t 1 /nobreak >nul
+timeout /t 2 /nobreak >nul
 
 set URL=http://127.0.0.1:%PORT%/?v=%RANDOM%
 

@@ -199,7 +199,8 @@ kbd {
 .stat-track { flex: 1; height: 5px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
 .stat-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; }
 
-.settings-list { display: grid; gap: 10px; }
+.settings-list,
+.tuning-grid { display: grid; gap: 10px; }
 .setting-row {
   display: flex;
   align-items: center;
@@ -218,6 +219,25 @@ kbd {
   border: 1px solid var(--glass-border);
   border-radius: 8px;
   padding: 6px 10px;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.swatch-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.swatch-btn:hover { transform: scale(1.14); }
+.swatch-btn.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .menu-footer { margin-top: 22px; display: flex; justify-content: center; }

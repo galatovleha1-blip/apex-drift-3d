@@ -12,12 +12,14 @@ export function createCarState(x = 0, z = 0, angle = 0) {
     lateralSpeed: 0,
     driftAngle: 0,
     drifting: false,
+    handbrake: false,
     nitro: 100,
     nitroActive: false,
     bodyRoll: 0,
     bodyPitch: 0,
     wheelSpin: 0,
     crashed: 0,
+    rpm: 0.15,
   };
 }
 
@@ -31,74 +33,97 @@ export function stepCarPhysics(car, input, spec, weather, assist, colliders, hal
   let fwd = car.vx * forwardX + car.vz * forwardZ;
   let lat = car.vx * rightX + car.vz * rightZ;
 
+  car.handbrake = !!input.handbrake;
+
   // Nitro
-  const wantsNitro = input.nitro && car.nitro > 4 && input.throttle > 0;
+  const wantsNitro = input.nitro && car.nitro > 3 && input.throttle > 0;
   car.nitroActive = wantsNitro;
   if (wantsNitro) {
-    car.nitro = Math.max(0, car.nitro - dt * 28);
+    car.nitro = Math.max(0, car.nitro - dt * 24);
   } else {
-    car.nitro = Math.min(100, car.nitro + dt * (car.drifting ? 15 : 6));
+    car.nitro = Math.min(100, car.nitro + dt * (car.drifting ? 18 : 7));
   }
 
-  // Throttle & Brake
-  const maxSpd = spec.maxSpeed * (wantsNitro ? 1.32 : 1);
-  const accel = spec.accel * (wantsNitro ? 1.55 : 1);
+  // Realistic speed curve & aerodynamic drag
+  const maxSpd = spec.maxSpeed * (wantsNitro ? 1.34 : 1.0);
+  const baseAccel = spec.accel * (wantsNitro ? 1.55 : 1.0);
+  const speedRatio = Math.min(1, Math.abs(fwd) / (maxSpd + 0.001));
+
   if (input.throttle > 0) {
-    fwd += accel * input.throttle * dt;
+    // High torque off the line, tapering smoothly toward top speed
+    const torqueCurve = 1.0 - 0.52 * Math.pow(speedRatio, 1.7);
+    fwd += baseAccel * torqueCurve * input.throttle * dt;
   } else if (input.throttle < 0) {
-    if (fwd > 2) {
-      fwd -= accel * 1.4 * dt;
+    if (fwd > 2.5) {
+      fwd -= baseAccel * 1.55 * dt;
     } else {
-      fwd += accel * 0.55 * input.throttle * dt;
+      fwd += baseAccel * 0.58 * input.throttle * dt;
     }
   } else {
-    fwd *= Math.pow(0.42, dt);
+    // Rolling resistance + aero drag
+    fwd *= Math.pow(0.58, dt);
+    fwd -= Math.sign(fwd) * (fwd * fwd) * 0.0014 * dt;
   }
 
   if (input.handbrake) {
-    fwd *= Math.pow(0.62, dt);
+    // Gentle slowdown so you can initiate high-speed drifts without stalling
+    fwd *= Math.pow(0.76, dt);
   }
 
-  fwd = Math.max(-maxSpd * 0.35, Math.min(maxSpd, fwd));
+  // Aero drag limit
+  fwd = Math.max(-maxSpd * 0.36, Math.min(maxSpd, fwd));
 
-  // Steering
+  // Steering (progressive, smoother at high speed)
   const targetSteer = input.steer;
-  car.steer += (targetSteer - car.steer) * Math.min(1, dt * 10);
+  const steerResp = Math.abs(targetSteer) > Math.abs(car.steer) ? 9.5 : 12.5;
+  car.steer += (targetSteer - car.steer) * Math.min(1, dt * steerResp);
 
-  const speedFactor = Math.min(1, Math.abs(fwd) / 8);
+  const speedFactor = Math.min(1, Math.abs(fwd) / 6.5);
   const dirSign = fwd >= -0.5 ? 1 : -1;
-  const handbrakeTurnBoost = input.handbrake ? 1.32 : 1;
-  const driftTurnBoost = Math.abs(lat) > 4 ? 1.16 : 1;
-  const targetAngVel = car.steer * spec.turnRate * speedFactor * dirSign * handbrakeTurnBoost * driftTurnBoost;
+  const highSpeedFactor = 1.0 - 0.22 * Math.min(1, Math.abs(fwd) / 70);
+  const handbrakeTurnBoost = input.handbrake ? 1.38 : 1.0;
+  const driftTurnBoost = Math.abs(lat) > 4 ? 1.18 : 1.0;
+  const targetAngVel =
+    car.steer * spec.turnRate * speedFactor * highSpeedFactor * dirSign * handbrakeTurnBoost * driftTurnBoost;
 
-  // Smooth angular velocity for buttery drift transitions
-  car.angularVel += (targetAngVel - car.angularVel) * Math.min(1, dt * (assist ? 9.5 : 13));
+  car.angularVel += (targetAngVel - car.angularVel) * Math.min(1, dt * (assist ? 9.0 : 12.5));
   car.angle += car.angularVel * dt;
 
-  // Recompute forward/right basis after turning
+  // Recompute basis after rotation
   const nfX = Math.sin(car.angle);
   const nfZ = Math.cos(car.angle);
   const nrX = Math.cos(car.angle);
   const nrZ = -Math.sin(car.angle);
 
-  // Grip / Lateral slip
+  // High-speed drift grip model
   const wetGrip = weather.gripMult;
-  let latKeep = input.handbrake ? spec.driftGrip : spec.normalGrip;
-  if (Math.abs(lat) > 5 && Math.abs(car.steer) > 0.15) {
+  const isPowerSliding = input.throttle > 0 && Math.abs(car.steer) > 0.35 && Math.abs(fwd) > 18;
+  let latKeep = input.handbrake
+    ? spec.driftGrip
+    : isPowerSliding
+    ? Math.max(spec.normalGrip, spec.driftGrip - 0.015)
+    : spec.normalGrip;
+
+  if (Math.abs(lat) > 4.5 && Math.abs(car.steer) > 0.12) {
     latKeep = Math.max(latKeep, spec.driftGrip);
   }
-  latKeep = Math.min(0.985, latKeep * wetGrip);
+  latKeep = Math.min(0.988, latKeep * wetGrip);
 
-  lat *= Math.pow(latKeep, dt * 60 * 0.28);
+  lat *= Math.pow(latKeep, dt * 60 * 0.24);
 
-  // Slight drift kick when handbrake + steer
-  if (input.handbrake && Math.abs(car.steer) > 0.2 && Math.abs(fwd) > 8) {
-    lat -= car.steer * 8.5 * dt;
+  // Drift kick on handbrake OR aggressive power-slide at high speed
+  if (input.handbrake && Math.abs(car.steer) > 0.18 && Math.abs(fwd) > 6) {
+    lat -= car.steer * (9.5 + Math.abs(fwd) * 0.12) * dt;
+  } else if (isPowerSliding && Math.abs(fwd) > 22) {
+    lat -= car.steer * (4.2 + Math.abs(fwd) * 0.07) * dt;
   }
 
-  // Drift assist stabilizes extreme spin-outs
-  if (assist && Math.abs(lat) > Math.abs(fwd) * 0.95) {
-    lat *= Math.pow(0.28, dt);
+  // Drift assist stabilizes extreme spin-outs while preserving big angles
+  if (assist) {
+    const maxLat = Math.max(10, Math.abs(fwd) * 1.05);
+    if (Math.abs(lat) > maxLat) {
+      lat *= Math.pow(0.35, dt);
+    }
   }
 
   // Recompose world velocity
@@ -131,7 +156,7 @@ export function stepCarPhysics(car, input, spec, weather, assist, colliders, hal
     car.vz *= -0.35;
   }
 
-  // Building / obstacle AABB collisions
+  // AABB collisions
   const carRadius = 1.65;
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
@@ -159,18 +184,25 @@ export function stepCarPhysics(car, input, spec, weather, assist, colliders, hal
     }
   }
 
-  // Metrics & visuals
+  // Metrics & suspension visuals
   car.forwardSpeed = fwd;
   car.lateralSpeed = lat;
   car.speed = Math.hypot(car.vx, car.vz);
   car.driftAngle = car.speed > 4 ? Math.abs((Math.atan2(lat, Math.abs(fwd) + 0.001) * 180) / Math.PI) : 0;
-  car.drifting = car.speed > 8 && car.driftAngle > 14;
-  car.wheelSpin += fwd * dt * 0.9;
+  car.drifting = car.speed > 7 && car.driftAngle > 12;
+  car.wheelSpin += fwd * dt * 0.92;
 
-  const targetRoll = Math.max(-0.14, Math.min(0.14, -lat * 0.0065 - car.steer * 0.04));
-  const targetPitch = Math.max(-0.07, Math.min(0.07, (input.throttle > 0 ? -0.04 : input.throttle < 0 ? 0.05 : 0) + (wantsNitro ? -0.03 : 0)));
-  car.bodyRoll += (targetRoll - car.bodyRoll) * Math.min(1, dt * 8);
-  car.bodyPitch += (targetPitch - car.bodyPitch) * Math.min(1, dt * 8);
+  const kmh = car.speed * 3.8;
+  const gearProgress = (kmh % 42) / 42;
+  car.rpm = Math.min(1, Math.max(0.16, 0.2 + gearProgress * 0.78 + (car.drifting ? 0.14 : 0)));
+
+  const targetRoll = Math.max(-0.16, Math.min(0.16, -lat * 0.0068 - car.steer * 0.045));
+  const targetPitch = Math.max(
+    -0.085,
+    Math.min(0.085, (input.throttle > 0 ? -0.045 : input.throttle < 0 ? 0.055 : 0) + (wantsNitro ? -0.032 : 0))
+  );
+  car.bodyRoll += (targetRoll - car.bodyRoll) * Math.min(1, dt * 8.5);
+  car.bodyPitch += (targetPitch - car.bodyPitch) * Math.min(1, dt * 8.5);
   car.crashed = hitStrength;
 
   return hitStrength;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#38bdf8" />
+  <meta name="theme-color" content="#0b101b" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <title>APEX DRIFT 3D</title>
@@ -12,32 +12,51 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
+  <svg id="uiIcons" aria-hidden="true" style="position:fixed;width:0;height:0;overflow:hidden;">
+    <symbol id="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></symbol>
+    <symbol id="ic-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13"/><path d="M3 13h18v5a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-5z"/><circle cx="7" cy="18" r="1.2"/><circle cx="17" cy="18" r="1.2"/></symbol>
+    <symbol id="ic-tune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="ic-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="ic-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="ic-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/></symbol>
+  </svg>
+
   <!-- Main Menu Overlay -->
   <div id="menuOverlay" class="overlay visible">
-    <div class="menu-shell glass">
-      <div class="logo-block">
-        <div class="badge">3D DRIFT &amp; PURSUIT</div>
-        <h1>APEX <span>DRIFT</span> 3D</h1>
-        <p class="subtitle">Реалистичный дрифт на высокой скорости, тюнинг, погоня и 3D-салон от первого лица</p>
-      </div>
+    <div class="menu-shell panel">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark"><svg><use href="#ic-car"/></svg></span>
+          <div>
+            <div class="eyebrow">MOTORSPORT &amp; PURSUIT SIMULATOR</div>
+            <h1>APEX DRIFT <span>3D</span></h1>
+          </div>
+        </div>
+        <div class="meta-pill">
+          <span class="dot"></span>
+          <span>BUILD 2026.4</span>
+        </div>
+      </header>
 
-      <div class="menu-tabs">
-        <button class="tab-btn active" data-tab="play">Игра</button>
-        <button class="tab-btn" data-tab="garage">Гараж</button>
-        <button class="tab-btn" data-tab="tuning">Тюнинг</button>
-        <button class="tab-btn" data-tab="world">Карта и погода</button>
-        <button class="tab-btn" data-tab="settings">Настройки</button>
-      </div>
+      <nav class="menu-tabs" aria-label="Разделы">
+        <button class="tab-btn active" data-tab="play"><svg><use href="#ic-play"/></svg>Выезд</button>
+        <button class="tab-btn" data-tab="garage"><svg><use href="#ic-car"/></svg>Гараж</button>
+        <button class="tab-btn" data-tab="tuning"><svg><use href="#ic-tune"/></svg>Тюнинг</button>
+        <button class="tab-btn" data-tab="world"><svg><use href="#ic-map"/></svg>Локации и погода</button>
+        <button class="tab-btn" data-tab="settings"><svg><use href="#ic-gear"/></svg>Система</button>
+      </nav>
 
-      <!-- TAB: PLAY -->
-      <div class="tab-panel active" id="tab-play">
+      <section class="tab-panel active" id="tab-play">
         <div class="summary-grid">
           <div class="summary-card">
-            <span class="label">Машина</span>
+            <span class="label">Автомобиль</span>
             <strong id="summaryCar">Silvia S15</strong>
           </div>
           <div class="summary-card">
-            <span class="label">Карта</span>
+            <span class="label">Локация</span>
             <strong id="summaryMap">Неоновый Город</strong>
           </div>
           <div class="summary-card">
@@ -49,23 +68,21 @@
             <strong id="summaryBest">0</strong>
           </div>
         </div>
-        <div class="controls-hint">
-          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Стрелки — езда</span>
-          <span><kbd>Space</kbd> — ручник (дрифт)</span>
-          <span><kbd>Shift</kbd> — нитро</span>
+        <div class="controls-bar">
+          <span><kbd>WASD</kbd> / Стрелки — газ, тормоз, руль</span>
+          <span><kbd>Space</kbd> — ручник</span>
+          <span><kbd>Shift</kbd> — закись азота</span>
           <span><kbd>C</kbd> — камера (в т.ч. салон)</span>
-          <span><kbd>R</kbd> — сброс авто</span>
+          <span><kbd>R</kbd> — эвакуация</span>
           <span><kbd>Esc</kbd> — пауза</span>
         </div>
-      </div>
+      </section>
 
-      <!-- TAB: GARAGE -->
-      <div class="tab-panel" id="tab-garage">
+      <section class="tab-panel" id="tab-garage">
         <div id="carGrid" class="choice-grid"></div>
-      </div>
+      </section>
 
-      <!-- TAB: TUNING -->
-      <div class="tab-panel" id="tab-tuning">
+      <section class="tab-panel" id="tab-tuning">
         <div class="tuning-grid">
           <div class="setting-row">
             <span>Цвет кузова</span>
@@ -76,64 +93,62 @@
             <div class="swatch-row" id="tuneRimColor"></div>
           </div>
           <div class="setting-row">
-            <span>Цвет неона</span>
+            <span>Подсветка днища</span>
             <div class="swatch-row" id="tuneNeonColor"></div>
           </div>
           <div class="setting-row">
-            <span>Спойлер</span>
+            <span>Аэродинамический спойлер</span>
             <select id="tuneSpoiler">
-              <option value="stock">Стоковый</option>
+              <option value="stock">Заводской</option>
               <option value="none">Без спойлера</option>
-              <option value="ducktail">Утиный хвост</option>
-              <option value="gt">GT-крыло</option>
-              <option value="rally">Ралли</option>
-              <option value="blade">Лезвие</option>
+              <option value="ducktail">Ducktail</option>
+              <option value="gt">GT Carbon</option>
+              <option value="rally">Rally Wing</option>
+              <option value="blade">Blade</option>
             </select>
           </div>
           <div class="setting-row">
-            <span>Тонировка стёкол</span>
+            <span>Тонировка остекления</span>
             <select id="tuneTint">
-              <option value="light">Лёгкая</option>
-              <option value="medium">Средняя</option>
-              <option value="dark">В круг (5%)</option>
+              <option value="light">Заводская</option>
+              <option value="medium">Полусфера</option>
+              <option value="dark">Тёмная (5%)</option>
             </select>
           </div>
           <div class="setting-row">
-            <span>Двигатель / Турбо: <b id="tuneEngineVal">Stage 0</b></span>
+            <span>ЭБУ и турбонаддув: <b id="tuneEngineVal">Stage 0</b></span>
             <input type="range" id="tuneEngine" min="0" max="3" value="0" />
           </div>
           <div class="setting-row">
-            <span>Подвеска / Выворот: <b id="tuneSuspVal">Stage 0</b></span>
+            <span>Подвеска и выворот: <b id="tuneSuspVal">Stage 0</b></span>
             <input type="range" id="tuneSusp" min="0" max="3" value="0" />
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- TAB: WORLD -->
-      <div class="tab-panel" id="tab-world">
-        <div class="section-label">Карта</div>
+      <section class="tab-panel" id="tab-world">
+        <div class="section-label">Локация</div>
         <div id="mapGrid" class="choice-grid three"></div>
-        <div class="section-label" style="margin-top:14px;">Погода</div>
+        <div class="section-label" style="margin-top:16px;">Атмосфера и погода</div>
         <div id="weatherGrid" class="choice-grid four"></div>
-      </div>
+      </section>
 
-      <!-- TAB: SETTINGS -->
-      <div class="tab-panel" id="tab-settings">
+      <section class="tab-panel" id="tab-settings">
         <div class="settings-list">
           <label class="setting-row">
-            <span>Качество графики и теней</span>
+            <span>Качество рендера и теней</span>
             <select id="optQuality">
-              <option value="high">Высокое (мягкие тени 2K)</option>
-              <option value="medium">Среднее (тени 1K)</option>
-              <option value="low">Низкое (без теней)</option>
+              <option value="high">Ультра (тени 2048px)</option>
+              <option value="medium">Высокое (тени 1024px)</option>
+              <option value="low">Производительность</option>
             </select>
           </label>
           <label class="setting-row">
-            <span>Полиция на карте</span>
+            <span>Патруль и преследование</span>
             <input type="checkbox" id="optPolice" checked />
           </label>
           <label class="setting-row">
-            <span>Звук (двигатель, шины, сирена)</span>
+            <span>Аудиодвижок</span>
             <input type="checkbox" id="optSound" checked />
           </label>
           <label class="setting-row">
@@ -141,101 +156,100 @@
             <input type="range" id="optVolume" min="0" max="100" value="70" />
           </label>
           <label class="setting-row">
-            <span>Помощь в дрифте (Drift Assist)</span>
+            <span>Стабилизация заноса</span>
             <input type="checkbox" id="optAssist" checked />
           </label>
           <label class="setting-row">
-            <span>Реалистичный дым и следы шин</span>
+            <span>Объёмный дым и следы</span>
             <input type="checkbox" id="optParticles" checked />
           </label>
           <label class="setting-row">
             <span>Камера по умолчанию</span>
             <select id="optCamera">
-              <option value="chase">От третьего лица</option>
-              <option value="cockpit">Из салона (1-е лицо)</option>
-              <option value="hood">От капота</option>
-              <option value="top">Сверху (аркада)</option>
+              <option value="chase">Динамическая</option>
+              <option value="cockpit">Салон (1-е лицо)</option>
+              <option value="hood">Капот</option>
+              <option value="top">Тактическая</option>
             </select>
           </label>
         </div>
-      </div>
+      </section>
 
-      <div class="menu-footer">
-        <button id="playBtn" class="btn-primary">ИГРАТЬ</button>
-      </div>
+      <footer class="menu-footer">
+        <button id="playBtn" class="btn-primary"><svg><use href="#ic-play"/></svg>ВЫЕХАТЬ НА ТРАССУ</button>
+      </footer>
     </div>
   </div>
 
-  <!-- Active HUD -->
+  <!-- HUD -->
   <div id="hud" class="hud hidden">
     <div class="hud-top">
-      <div class="hud-card score-card glass">
-        <div class="hud-label">ОЧКИ ДРИФТА</div>
+      <div class="hud-card panel">
+        <div class="hud-label">СЧЁТ ДРИФТА</div>
         <div class="hud-score" id="hudScore">0</div>
         <div class="hud-best">Рекорд: <span id="hudBest">0</span></div>
       </div>
 
-      <div class="drift-banner glass" id="driftBanner">
+      <div class="drift-banner panel" id="driftBanner">
         <span id="driftAngle">0°</span>
         <b id="driftCurrent">+0</b>
-        <em id="driftCombo">x1</em>
+        <em id="driftCombo">x1.0</em>
       </div>
 
       <div class="hud-right">
-        <div class="hud-card wanted-card glass">
-          <div class="hud-label">РОЗЫСК</div>
+        <div class="hud-card panel wanted-card">
+          <div class="hud-label"><svg class="inline-ic"><use href="#ic-shield"/></svg>РОЗЫСК</div>
           <div id="wantedStars" class="stars">☆☆☆☆☆</div>
           <div class="hud-sub" id="policeStatus">Патруль</div>
         </div>
         <div class="hud-actions">
-          <button id="camBtn" class="icon-btn glass" title="Камера (C)">CAM</button>
-          <button id="resetBtn" class="icon-btn glass" title="Сброс авто (R)">↺</button>
-          <button id="pauseBtn" class="icon-btn glass" title="Меню / Пауза (Esc)">☰</button>
+          <button id="camBtn" class="icon-btn panel" title="Камера (C)"><svg><use href="#ic-cam"/></svg></button>
+          <button id="resetBtn" class="icon-btn panel" title="Эвакуация (R)"><svg><use href="#ic-reset"/></svg></button>
+          <button id="pauseBtn" class="icon-btn panel" title="Меню (Esc)"><svg><use href="#ic-menu"/></svg></button>
         </div>
       </div>
     </div>
 
     <div class="hud-bottom">
-      <div class="minimap-wrap glass">
-        <canvas id="minimap" width="150" height="150"></canvas>
+      <div class="minimap-wrap panel">
+        <canvas id="minimap" width="164" height="164"></canvas>
       </div>
 
-      <div class="speed-panel glass">
+      <div class="speed-panel panel">
         <div class="speed-main">
           <span id="hudSpeed">0</span>
-          <small>КМ/Ч</small>
+          <small>KM/H</small>
         </div>
         <div class="gear-row">
           <span class="gear" id="hudGear">N</span>
           <span class="state-chip" id="hudState">GRIP</span>
         </div>
         <div class="nitro-bar-wrap">
-          <div class="nitro-label">НИТРО</div>
+          <div class="nitro-label">N₂O</div>
           <div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div>
         </div>
       </div>
     </div>
 
-    <!-- Mobile Touch Controls -->
     <div class="touch-controls">
       <div class="touch-group">
-        <button class="touch-btn" data-key="left">◀</button>
-        <button class="touch-btn" data-key="right">▶</button>
+        <button class="touch-btn" data-key="left">L</button>
+        <button class="touch-btn" data-key="right">R</button>
       </div>
       <div class="touch-group">
-        <button class="touch-btn warn" data-key="handbrake">DRIFT</button>
+        <button class="touch-btn warn" data-key="handbrake">HBRK</button>
         <button class="touch-btn accent" data-key="nitro">N₂O</button>
-        <button class="touch-btn" data-key="brake">▼</button>
-        <button class="touch-btn go" data-key="gas">▲</button>
+        <button class="touch-btn" data-key="brake">BRK</button>
+        <button class="touch-btn go" data-key="gas">GAS</button>
       </div>
     </div>
   </div>
 
   <!-- Pause / Busted Modal -->
   <div id="pauseOverlay" class="overlay">
-    <div class="modal-card glass">
+    <div class="modal-card panel">
       <h2 id="modalTitle">ПАУЗА</h2>
-      <p id="modalText">Вы можете продолжить заезд или вернуться в главное меню.</p>
+      <p id="modalText">Сессия приостановлена.</p>
       <div class="modal-stats">
         <div><span>Очки</span><b id="modalScore">0</b></div>
         <div><span>Рекорд</span><b id="modalBest">0</b></div>
@@ -249,7 +263,7 @@
   </div>
 
   <div id="bustBar" class="bust-bar hidden">
-    <span>ЗАДЕРЖАНИЕ ПОЛИЦИЕЙ! ЖМИТЕ ГАЗ ИЛИ НИТРО</span>
+    <span>ОСТАНОВКА ПАТРУЛЕМ — УХОДИТЕ В ЗАНОС ИЛИ ЖМИТЕ N₂O</span>
     <div class="bust-track"><div id="bustFill"></div></div>
   </div>
 
